@@ -37,6 +37,6 @@ public class Registration {
     @ManyToOne
     @JoinColumn(name = "training_class_id")
     private TrainingClass trainingClass;
-    private Boolean isActive;
-    private LocalDate createdAt;
+    private Boolean active;
+    private LocalDate enrolledAt;
 }
