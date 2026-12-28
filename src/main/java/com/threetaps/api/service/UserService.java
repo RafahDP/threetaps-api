@@ -3,6 +3,9 @@ package com.threetaps.api.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.threetaps.api.dto.AcademyRequest;
+import com.threetaps.api.dto.UserRequest;
+import com.threetaps.api.dto.UserResponse;
 import com.threetaps.api.mapper.UserMapper;
 import com.threetaps.api.repository.AcademyRepository;
 import com.threetaps.api.repository.UserRepository;
@@ -22,10 +25,15 @@ public class UserService {
         AcademyRepository academyRepository,
         PasswordEncoder passwordEncoder
     ) {
-        this.userRepository = null;
-        this.userMapper = null;
-        this.academyRepository = null;
-        this.passwordEncoder = null;
+        this.userRepository = userRepository;
+        this.userMapper = userMapper;
+        this.academyRepository = academyRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+    public UserResponse register(UserRequest userRequest){
+        if (userRepository.existsByEmail(userRequest.email())) {
+            throw new RuntimeException("E-mail já cadastrado");
+        }
     }
     
 
