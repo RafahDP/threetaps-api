@@ -1,21 +1,20 @@
-package com.threetaps.api.resources;
+package com.threetaps.api.controller;
 
-import com.threetaps.api.dto.AcademyRequest;
-import com.threetaps.api.dto.AcademyResponse;
+import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.UUID;
 
+import com.threetaps.api.dto.AcademyRequest;
+import com.threetaps.api.dto.AcademyResponse;
 import com.threetaps.api.service.AcademyService;
 
 @RestController
