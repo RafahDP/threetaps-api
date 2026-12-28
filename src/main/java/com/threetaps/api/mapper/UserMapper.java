@@ -8,10 +8,10 @@ import com.threetaps.api.entity.User;
 import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
-public interface UserMapper{
-    
+public interface UserMapper {
+
     User toEntity(UserRequest request);
-    
+
     @Mapping(source = "academy.academyId", target = "academyId")
     UserResponse toResponse(User user);
 }
