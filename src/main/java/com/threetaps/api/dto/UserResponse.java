@@ -1,9 +1,10 @@
 package com.threetaps.api.dto;
+import java.time.LocalDate;
+import java.util.UUID;
+
 import com.threetaps.api.entity.enums.Belt;
 import com.threetaps.api.entity.enums.Role;
 import com.threetaps.api.entity.enums.UserStatus;
-import java.time.LocalDate;
-import java.util.UUID;
 
 public record UserResponse ( 
     UUID userId,
@@ -16,5 +17,5 @@ public record UserResponse (
     Role role,
     UUID academyId,
     LocalDate birthDate,
-    UserStatus userStatus
+    UserStatus status
 ){}
