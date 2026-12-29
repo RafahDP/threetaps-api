@@ -3,17 +3,15 @@ package com.threetaps.api.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.threetaps.api.dto.AcademyRequest;
 import com.threetaps.api.dto.UserRequest;
 import com.threetaps.api.dto.UserResponse;
 import com.threetaps.api.entity.Academy;
 import com.threetaps.api.entity.User;
+import com.threetaps.api.entity.enums.Role;
+import com.threetaps.api.entity.enums.UserStatus;
 import com.threetaps.api.mapper.UserMapper;
 import com.threetaps.api.repository.AcademyRepository;
 import com.threetaps.api.repository.UserRepository;
-import com.theetaps.api.mapper.UserMapper;
-import com.threetaps.api.entity.enums.Role;
-import com.threetaps.api.entity.enums.UserStatus;
 
 @Service
 
@@ -46,6 +44,8 @@ public class UserService {
         user.setAcademy(academy);
         user.setRole(Role.STUDENT);
         user.setStatus(UserStatus.PENDING);
+        user.setPasswordHash(passwordEncoder.encode(userRequest.password()));
+        return userMapper.toResponse(userRepository.save(user));
     }
 
 }
