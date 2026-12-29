@@ -2,13 +2,13 @@
 
 API de gestão para academias de jiu-jítsu, construída para o professor acompanhar alunos, presença, graduação e conteúdo da academia em um só lugar.
 
-> Projeto em desenvolvimento ativo. O primeiro cliente fundador já está definido e o MVP está sendo construído a partir das necessidades reais da academia.
+> Projeto em desenvolvimento ativo. O primeiro cliente fundador já está definido e o MVP está sendo construído a partir das necessidades reais da academia, com teste previsto para fevereiro de 2027.
 
 ## O problema
 
 Academias de jiu-jítsu ainda controlam presença, graus e comunicação com alunos de forma manual ou espalhada em vários aplicativos. O threetaps centraliza essa rotina: o aluno entra na academia por QR Code, o professor aprova o cadastro, marca presença a partir da foto do treino e acompanha a evolução de cada aluno até o próximo grau.
 
-## Funcionalidades planejadas para o MVP
+## Funcionalidades do MVP
 
 - Cadastro de alunos por QR Code da academia, com aprovação do professor
 - Marcação de presença a partir da foto do treino
@@ -16,19 +16,45 @@ Academias de jiu-jítsu ainda controlam presença, graus e comunicação com alu
 - Vídeos semanais de técnica e conteúdos recomendados de estudo
 - Loja e links úteis da academia
 - Sistema multi-tenant: cada academia enxerga apenas os próprios dados
+- Período de teste gratuito para novas academias (status `TRIALING`)
 
 ## Stack
 
 - Java 21
-- Spring Boot
+- Spring Boot 4.2.1
 - Spring Data JPA / Hibernate
-- PostgreSQL
-- Flyway (migrations)
-- MapStruct (DTOs)
+- Spring Security (BCrypt para senhas)
+- Bean Validation
+- PostgreSQL 18
+- Flyway (migrations versionadas)
+- MapStruct 1.6.3 (DTOs)
 - Lombok
 - Maven
 
 O front-end será um PWA em Angular, consumindo esta API.
+
+## Arquitetura
+
+O projeto segue arquitetura em camadas, com pacotes separados por responsabilidade:
+
+```
+src/main/java/com/threetaps/api/
+├── config/       # configurações (segurança)
+├── controller/   # endpoints REST
+├── dto/          # objetos de entrada e saída (records com validação)
+├── entity/       # entidades JPA e enums
+├── mapper/       # conversão DTO ↔ entidade (MapStruct)
+├── repository/   # acesso a dados (Spring Data JPA)
+└── service/      # regras de negócio
+```
+
+Decisões de projeto:
+
+- **DTOs como records** com Bean Validation — a entidade nunca é exposta diretamente na API, e campos sensíveis (como o hash da senha) nunca saem nas respostas.
+- **Campos controlados pelo servidor**: status de assinatura, papel e status de aprovação do aluno são definidos pela API, nunca pelo cliente. Uma academia nova nasce em período de teste (`TRIALING`); um aluno novo nasce `PENDING`, aguardando aprovação do professor.
+- **Schema versionado com Flyway**: o banco é criado e evoluído por migrations (`V1`, `V2`, ...), com `ddl-auto=validate` — o Hibernate apenas valida, quem manda no schema é a migration.
+- **Credenciais fora do código**: conexão com o banco configurada por variáveis de ambiente, nunca versionadas.
+- **Senhas com BCrypt**: a senha pura nunca é armazenada, apenas o hash.
 
 ## Modelo de dados
 
@@ -44,24 +70,44 @@ Nove entidades modeladas e implementadas:
 - `RecommendedContent` — conteúdo externo de estudo recomendado pelo professor
 - `UsefulLink` — links da academia (loja, pagamento, redes sociais)
 
+Enums: `Role`, `UserStatus`, `Belt`, `Plan`, `SubscriptionStatus`, `IconType`.
+
+## Endpoints
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| `POST` | `/academies` | Cria uma academia (nasce em período de teste) |
+| `GET` | `/academies/{id}` | Busca uma academia pelo id |
+
+Cadastro de alunos (`POST /users`) em construção.
+
 ## Estado atual
 
-- [x] Estrutura do projeto e pacotes (`config`, `controller`, `dto`, `entity`, `mapper`, `repository`, `service`)
-- [x] Modelo de dados completo: 9 entidades e enums (`Role`, `UserStatus`, `Belt`, `Plan`, `SubscriptionStatus`, `IconType`)
-- [ ] Configuração do banco de dados (PostgreSQL + Flyway)
-- [ ] Repositories e services
-- [ ] Autenticação e autorização
-- [ ] Endpoints do MVP
+- [x] Estrutura do projeto e pacotes
+- [x] Modelo de dados completo: 9 entidades e 6 enums
+- [x] Banco de dados: PostgreSQL via variáveis de ambiente + Flyway (migrations V1 e V2)
+- [x] Repositories das 9 entidades
+- [x] DTOs e mappers de Academy e User (MapStruct)
+- [x] Endpoints de Academy funcionando (criação com trial + busca por id)
+- [x] Bean de `PasswordEncoder` (BCrypt)
+- [ ] Cadastro de alunos (service em andamento)
+- [ ] Autenticação e autorização (login)
+- [ ] Presença, turmas e conteúdo do MVP
+- [ ] Front-end Angular (PWA)
 
-## Como rodar (em breve)
+## Como rodar
 
 Pré-requisitos: Java 21 e PostgreSQL.
+
+1. Crie um banco e um usuário para a aplicação no PostgreSQL.
+2. Configure as variáveis de ambiente com as credenciais do banco (veja `src/main/resources/application.properties` para os nomes esperados).
+3. Rode a aplicação — as migrations do Flyway criam as tabelas automaticamente:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-As credenciais do banco são configuradas por variáveis de ambiente e nunca são versionadas neste repositório.
+A API sobe em `http://localhost:8080`.
 
 ## Autor
 
