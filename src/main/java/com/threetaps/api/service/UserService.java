@@ -6,9 +6,14 @@ import org.springframework.stereotype.Service;
 import com.threetaps.api.dto.AcademyRequest;
 import com.threetaps.api.dto.UserRequest;
 import com.threetaps.api.dto.UserResponse;
+import com.threetaps.api.entity.Academy;
+import com.threetaps.api.entity.User;
 import com.threetaps.api.mapper.UserMapper;
 import com.threetaps.api.repository.AcademyRepository;
 import com.threetaps.api.repository.UserRepository;
+import com.theetaps.api.mapper.UserMapper;
+import com.threetaps.api.entity.enums.Role;
+import com.threetaps.api.entity.enums.UserStatus;
 
 @Service
 
@@ -20,22 +25,27 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     public UserService(
-        UserRepository userRepository,
-        UserMapper userMapper,
-        AcademyRepository academyRepository,
-        PasswordEncoder passwordEncoder
+            UserRepository userRepository,
+            UserMapper userMapper,
+            AcademyRepository academyRepository,
+            PasswordEncoder passwordEncoder
     ) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.academyRepository = academyRepository;
         this.passwordEncoder = passwordEncoder;
     }
-    public UserResponse register(UserRequest userRequest){
+
+    public UserResponse register(UserRequest userRequest) {
         if (userRepository.existsByEmail(userRequest.email())) {
             throw new RuntimeException("E-mail já cadastrado");
         }
+        Academy academy = academyRepository.findById(userRequest.academyId())
+        .orElseThrow(() -> new RuntimeException("Academia não encontrada"));
+        User user = userMapper.toEntity(userRequest);
+        user.setAcademy(academy);
+        user.setRole(Role.STUDENT);
+        user.setStatus(UserStatus.PENDING);
     }
-    
 
-    
 }
