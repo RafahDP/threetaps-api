@@ -43,6 +43,7 @@ src/main/java/com/threetaps/api/
 ├── controller/   # endpoints REST
 ├── dto/          # objetos de entrada e saída (records com validação)
 ├── entity/       # entidades JPA e enums
+├── exceptions/   # exceções próprias de regra de negócio
 ├── mapper/       # conversão DTO ↔ entidade (MapStruct)
 ├── repository/   # acesso a dados (Spring Data JPA)
 └── service/      # regras de negócio
@@ -55,6 +56,8 @@ Decisões de projeto:
 - **Schema versionado com Flyway**: o banco é criado e evoluído por migrations (`V1`, `V2`, ...), com `ddl-auto=validate` — o Hibernate apenas valida, quem manda no schema é a migration.
 - **Credenciais fora do código**: conexão com o banco configurada por variáveis de ambiente, nunca versionadas.
 - **Senhas com BCrypt**: a senha pura nunca é armazenada, apenas o hash.
+- **Validação de entrada**: e-mail com formato válido, senha com tamanho mínimo, graus entre 0 e 4 e data de nascimento no passado são validados no DTO, antes de qualquer regra de negócio.
+- **Exceções próprias de domínio**: regras de negócio lançam exceções nomeadas (`EmailAlreadyRegisteredException`, `ResourceNotFoundException`) em vez de `RuntimeException` genérica.
 
 ## Modelo de dados
 
@@ -80,7 +83,7 @@ Enums: `Role`, `UserStatus`, `Belt`, `Plan`, `SubscriptionStatus`, `IconType`.
 | `GET` | `/academies/{id}` | Busca uma academia pelo id |
 | `POST` | `/users` | Cadastra um aluno em uma academia (nasce `PENDING`, aguardando aprovação do professor) |
 
-O cadastro de aluno valida e-mail único no sistema e a existência da academia informada; a senha é armazenada apenas como hash BCrypt e nunca aparece nas respostas.
+O cadastro de aluno valida formato de e-mail, e-mail único no sistema, tamanho mínimo de senha, graus entre 0 e 4, data de nascimento no passado e a existência da academia informada; a senha é armazenada apenas como hash BCrypt e nunca aparece nas respostas. A criação de academia persiste o professor dono (`ownerId`) e o expõe na resposta.
 
 ## Estado atual
 
@@ -92,6 +95,10 @@ O cadastro de aluno valida e-mail único no sistema e a existência da academia 
 - [x] Endpoints de Academy funcionando (criação com trial + busca por id)
 - [x] Bean de `PasswordEncoder` (BCrypt)
 - [x] Cadastro de alunos funcionando de ponta a ponta (`POST /users` retornando 201, com e-mail duplicado e academia inexistente barrados pelas regras de negócio)
+- [x] Validações de entrada no cadastro (e-mail, senha, graus, data de nascimento)
+- [x] Academia criada com professor dono persistido (`ownerId`)
+- [x] Exceções próprias de domínio para regras de negócio
+- [ ] Tratador global de exceções (respostas 409/404)
 - [ ] Autenticação e autorização (login)
 - [ ] Presença, turmas e conteúdo do MVP
 - [ ] Front-end Angular (PWA)
