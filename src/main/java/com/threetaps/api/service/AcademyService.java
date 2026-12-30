@@ -11,6 +11,7 @@ import com.threetaps.api.entity.Academy;
 import com.threetaps.api.entity.enums.SubscriptionStatus;
 import com.threetaps.api.mapper.AcademyMapper;
 import com.threetaps.api.repository.AcademyRepository;
+import com.threetaps.api.exceptions.ResourceNotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,7 +33,7 @@ public class AcademyService {
 
     public AcademyResponse readById(UUID academyId) {
         Academy academy = academyRepository.findById(academyId)
-                .orElseThrow(() -> new RuntimeException("Academia não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Academia Não Encontrada") );
         return academyMapper.toResponse(academy);
     }
 }

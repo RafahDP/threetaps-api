@@ -9,9 +9,13 @@ import com.threetaps.api.entity.Academy;
 import com.threetaps.api.entity.User;
 import com.threetaps.api.entity.enums.Role;
 import com.threetaps.api.entity.enums.UserStatus;
+import com.threetaps.api.exceptions.EmailAlreadyRegisteredException;
+import com.threetaps.api.exceptions.ResourceNotFoundException;
 import com.threetaps.api.mapper.UserMapper;
 import com.threetaps.api.repository.AcademyRepository;
 import com.threetaps.api.repository.UserRepository;
+
+
 
 @Service
 
@@ -36,13 +40,13 @@ public class UserService {
 
     public UserResponse register(UserRequest userRequest) {
         if (userRepository.existsByEmail(userRequest.email())) {
-            throw new RuntimeException("E-mail já cadastrado");
+            throw new EmailAlreadyRegisteredException("E-mail já cadastrado");
         }
         Academy academy = academyRepository.findById(userRequest.academyId())
-        .orElseThrow(() -> new RuntimeException("Academia não encontrada"));
+        .orElseThrow(()-> new ResourceNotFoundException("Academia não Encontrada"));
         User user = userMapper.toEntity(userRequest);
         user.setAcademy(academy);
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.STUDENT); 
         user.setStatus(UserStatus.PENDING);
         user.setPasswordHash(passwordEncoder.encode(userRequest.password()));
         return userMapper.toResponse(userRepository.save(user));
