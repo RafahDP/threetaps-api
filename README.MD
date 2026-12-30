@@ -78,8 +78,9 @@ Enums: `Role`, `UserStatus`, `Belt`, `Plan`, `SubscriptionStatus`, `IconType`.
 |--------|------|-----------|
 | `POST` | `/academies` | Cria uma academia (nasce em período de teste) |
 | `GET` | `/academies/{id}` | Busca uma academia pelo id |
+| `POST` | `/users` | Cadastra um aluno em uma academia (nasce `PENDING`, aguardando aprovação do professor) |
 
-Cadastro de alunos (`POST /users`) em construção.
+O cadastro de aluno valida e-mail único no sistema e a existência da academia informada; a senha é armazenada apenas como hash BCrypt e nunca aparece nas respostas.
 
 ## Estado atual
 
@@ -90,7 +91,7 @@ Cadastro de alunos (`POST /users`) em construção.
 - [x] DTOs e mappers de Academy e User (MapStruct)
 - [x] Endpoints de Academy funcionando (criação com trial + busca por id)
 - [x] Bean de `PasswordEncoder` (BCrypt)
-- [ ] Cadastro de alunos (service em andamento)
+- [x] Cadastro de alunos funcionando de ponta a ponta (`POST /users` retornando 201, com e-mail duplicado e academia inexistente barrados pelas regras de negócio)
 - [ ] Autenticação e autorização (login)
 - [ ] Presença, turmas e conteúdo do MVP
 - [ ] Front-end Angular (PWA)
