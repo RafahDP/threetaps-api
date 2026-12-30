@@ -1,10 +1,10 @@
 package com.threetaps.api.dto;
 
-import com.threetaps.api.entity.enums.Plan;
-import com.threetaps.api.entity.enums.SubscriptionStatus;
-
 import java.time.LocalDate;
 import java.util.UUID;
+
+import com.threetaps.api.entity.enums.Plan;
+import com.threetaps.api.entity.enums.SubscriptionStatus;
 
 public record AcademyResponse(
     UUID academyId,
@@ -12,5 +12,6 @@ public record AcademyResponse(
     String teamLogoUrl,
     Plan plan,
     SubscriptionStatus subscriptionStatus,
-    LocalDate paidUntil
+    LocalDate paidUntil,
+    UUID ownerId
 ) {}

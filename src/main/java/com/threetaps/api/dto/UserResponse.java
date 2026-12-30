@@ -17,5 +17,5 @@ public record UserResponse (
     Role role,
     UUID academyId,
     LocalDate birthDate,
-    UserStatus status
+    UserStatus status  
 ){}

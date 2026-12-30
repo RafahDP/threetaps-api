@@ -25,6 +25,7 @@ public class AcademyService {
         Academy academy = academyMapper.toEntity(request);
         academy.setSubscriptionStatus(SubscriptionStatus.TRIALING);
         academy.setPaidUntil(LocalDate.now().plusDays(14));
+        academy.setOwnerId(ownerId);
         Academy saved = academyRepository.save(academy);
         return academyMapper.toResponse(saved);
     }
