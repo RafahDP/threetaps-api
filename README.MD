@@ -1,22 +1,38 @@
 # threetaps API
 
-API de gestão para academias de jiu-jítsu, construída para o professor acompanhar alunos, presença, graduação e conteúdo da academia em um só lugar.
+API de gestão para academias de jiu-jítsu, construída para o professor acompanhar alunos, presença, graduação e conteúdo da academia em um só lugar — sem planilha e sem depender de vários aplicativos.
 
-> Projeto em desenvolvimento ativo. O primeiro cliente fundador já está definido e o MVP está sendo construído a partir das necessidades reais da academia, com teste previsto para fevereiro de 2027.
+> **Projeto em desenvolvimento ativo.** A primeira versão demonstrável está prevista para fevereiro de 2027 e será testada com academias reais, a partir das necessidades de professores que já demonstraram interesse no produto.
 
 ## O problema
 
-Academias de jiu-jítsu ainda controlam presença, graus e comunicação com alunos de forma manual ou espalhada em vários aplicativos. O threetaps centraliza essa rotina: o aluno entra na academia por QR Code, o professor aprova o cadastro, marca presença a partir da foto do treino e acompanha a evolução de cada aluno até o próximo grau.
+Academias de jiu-jítsu ainda controlam presença, graus e comunicação com alunos de forma manual ou espalhada em vários aplicativos. O threetaps centraliza essa rotina: o aluno entra na academia por QR Code, o professor aprova o cadastro, registra a presença e acompanha a evolução de cada aluno até o próximo grau.
 
-## Funcionalidades do MVP
+## Funcionalidades
 
+### Primeira versão (demo — fevereiro de 2027)
+
+- Login do professor
+- Lista de alunos com faixa e graus
 - Cadastro de alunos por QR Code da academia, com aprovação do professor
-- Marcação de presença a partir da foto do treino
-- Contagem de presenças para graus, com confirmação do professor
+- Registro de presença
+- Contagem de aulas até o próximo grau
+- Configuração de aulas por grau por academia — cada professor define a própria tabela de graduação
+- Aniversariantes do mês
+- Período de teste gratuito de 14 dias para novas academias (status `TRIALING`)
+
+### Evoluções planejadas
+
+- Financeiro: mensalidade automática com cobrança via Pix, cartão e boleto por gateway de pagamento
+- Alertas por WhatsApp (cobrança, aniversário e aluno ausente)
+- Área do aluno, com faixa, graus e frequência
+- Turmas e grade de horários, incluindo turmas infantis
+- Histórico de graduações e lista de alunos aptos a graduar
 - Vídeos semanais de técnica e conteúdos recomendados de estudo
 - Loja e links úteis da academia
-- Sistema multi-tenant: cada academia enxerga apenas os próprios dados
-- Período de teste gratuito para novas academias (status `TRIALING`)
+- Campeonatos internos, com montagem de chaves
+- Importação de alunos por planilha
+- Suporte a outras modalidades de luta no futuro
 
 ## Stack
 
@@ -29,6 +45,7 @@ Academias de jiu-jítsu ainda controlam presença, graus e comunicação com alu
 - Flyway (migrations versionadas)
 - MapStruct 1.6.3 (DTOs)
 - Lombok
+- JUnit 5 e Mockito (testes)
 - Maven
 
 O front-end será um PWA em Angular, consumindo esta API.
@@ -43,7 +60,7 @@ src/main/java/com/threetaps/api/
 ├── controller/   # endpoints REST
 ├── dto/          # objetos de entrada e saída (records com validação)
 ├── entity/       # entidades JPA e enums
-├── exceptions/   # exceções próprias de regra de negócio
+├── exceptions/   # exceções próprias e tratador global de erros
 ├── mapper/       # conversão DTO ↔ entidade (MapStruct)
 ├── repository/   # acesso a dados (Spring Data JPA)
 └── service/      # regras de negócio
@@ -53,17 +70,18 @@ Decisões de projeto:
 
 - **DTOs como records** com Bean Validation — a entidade nunca é exposta diretamente na API, e campos sensíveis (como o hash da senha) nunca saem nas respostas.
 - **Campos controlados pelo servidor**: status de assinatura, papel e status de aprovação do aluno são definidos pela API, nunca pelo cliente. Uma academia nova nasce em período de teste (`TRIALING`); um aluno novo nasce `PENDING`, aguardando aprovação do professor.
+- **Sistema multi-tenant**: cada academia enxerga apenas os próprios dados.
 - **Schema versionado com Flyway**: o banco é criado e evoluído por migrations (`V1`, `V2`, ...), com `ddl-auto=validate` — o Hibernate apenas valida, quem manda no schema é a migration.
 - **Credenciais fora do código**: conexão com o banco configurada por variáveis de ambiente, nunca versionadas.
 - **Senhas com BCrypt**: a senha pura nunca é armazenada, apenas o hash.
 - **Validação de entrada**: e-mail com formato válido, senha com tamanho mínimo, graus entre 0 e 4 e data de nascimento no passado são validados no DTO, antes de qualquer regra de negócio.
-- **Exceções próprias de domínio**: regras de negócio lançam exceções nomeadas (`EmailAlreadyRegisteredException`, `ResourceNotFoundException`) em vez de `RuntimeException` genérica.
+- **Exceções próprias de domínio**: regras de negócio lançam exceções nomeadas (`EmailAlreadyRegisteredException`, `ResourceNotFoundException`) em vez de `RuntimeException` genérica, traduzidas por um tratador global (`@RestControllerAdvice`) para respostas HTTP corretas — `409 Conflict` para e-mail já cadastrado e `404 Not Found` para recurso inexistente.
 
 ## Modelo de dados
 
 Nove entidades modeladas e implementadas:
 
-- `Academy` — a academia (tenant), com plano e status de assinatura
+- `Academy` — a academia (tenant), com plano, status de assinatura e professor dono
 - `User` — professor ou aluno, com faixa (incluindo faixas infantis), graus e status de aprovação
 - `TrainingClass` — turma, com professor, dias da semana e horários
 - `Registration` — matrícula do aluno na turma
@@ -79,11 +97,11 @@ Enums: `Role`, `UserStatus`, `Belt`, `Plan`, `SubscriptionStatus`, `IconType`.
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| `POST` | `/academies` | Cria uma academia (nasce em período de teste) |
+| `POST` | `/academies` | Cria uma academia (nasce em período de teste de 14 dias) |
 | `GET` | `/academies/{id}` | Busca uma academia pelo id |
 | `POST` | `/users` | Cadastra um aluno em uma academia (nasce `PENDING`, aguardando aprovação do professor) |
 
-O cadastro de aluno valida formato de e-mail, e-mail único no sistema, tamanho mínimo de senha, graus entre 0 e 4, data de nascimento no passado e a existência da academia informada; a senha é armazenada apenas como hash BCrypt e nunca aparece nas respostas. A criação de academia persiste o professor dono (`ownerId`) e o expõe na resposta.
+O cadastro de aluno valida formato de e-mail, e-mail único no sistema, tamanho mínimo de senha, graus entre 0 e 4, data de nascimento no passado e a existência da academia informada; a senha é armazenada apenas como hash BCrypt e nunca aparece nas respostas. A criação de academia persiste o professor dono (`ownerId`) e o expõe na resposta. Erros de regra de negócio retornam status HTTP adequados: `400` para dados inválidos, `404` para recurso não encontrado e `409` para e-mail já cadastrado.
 
 ## Estado atual
 
@@ -94,13 +112,13 @@ O cadastro de aluno valida formato de e-mail, e-mail único no sistema, tamanho 
 - [x] DTOs e mappers de Academy e User (MapStruct)
 - [x] Endpoints de Academy funcionando (criação com trial + busca por id)
 - [x] Bean de `PasswordEncoder` (BCrypt)
-- [x] Cadastro de alunos funcionando de ponta a ponta (`POST /users` retornando 201, com e-mail duplicado e academia inexistente barrados pelas regras de negócio)
+- [x] Cadastro de alunos funcionando de ponta a ponta (`POST /users` retornando 201)
 - [x] Validações de entrada no cadastro (e-mail, senha, graus, data de nascimento)
 - [x] Academia criada com professor dono persistido (`ownerId`)
-- [x] Exceções próprias de domínio para regras de negócio
-- [ ] Tratador global de exceções (respostas 409/404)
+- [x] Exceções próprias de domínio e tratador global de erros (respostas 409/404)
+- [ ] Testes automatizados com JUnit e Mockito (em andamento)
 - [ ] Autenticação e autorização (login)
-- [ ] Presença, turmas e conteúdo do MVP
+- [ ] Presença, turmas e conteúdo da primeira versão
 - [ ] Front-end Angular (PWA)
 
 ## Como rodar
@@ -119,5 +137,14 @@ A API sobe em `http://localhost:8080`.
 
 ## Autor
 
-**Rafah de Paula** — desenvolvedor Java júnior
+**Rafah de Paula Fernandes da Cruz** — desenvolvedor Java júnior
+
 [GitHub](https://github.com/RafahDP) · [LinkedIn](https://www.linkedin.com/in/profissional-rafah-de-paula)
+
+## Direitos autorais e licença
+
+Copyright © 2026 Rafah de Paula Fernandes da Cruz. Todos os direitos reservados.
+
+Este repositório é público apenas para visualização e avaliação profissional do trabalho do autor. Nenhuma licença de uso é concedida: é proibido copiar, reproduzir, modificar, distribuir, sublicenciar, vender ou utilizar este código-fonte, no todo ou em parte, para qualquer finalidade, sem autorização prévia e por escrito do autor.
+
+O nome **threetaps**, a identidade visual e os demais elementos do produto também são de titularidade do autor. Veja o arquivo [LICENSE](LICENSE) para os termos completos.
