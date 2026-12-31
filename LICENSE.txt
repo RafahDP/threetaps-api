@@ -1,0 +1,25 @@
+Copyright © 2026 Rafah de Paula Fernandes da Cruz
+
+Todos os direitos reservados.
+
+Este software, incluindo seu código-fonte, documentação, nome,
+identidade visual e demais elementos do produto threetaps, é de
+titularidade exclusiva de Rafah de Paula Fernandes da Cruz e é
+protegido pela legislação brasileira de direitos autorais
+(Lei nº 9.609/1998 e Lei nº 9.610/1998).
+
+O acesso público a este repositório destina-se exclusivamente à
+visualização e à avaliação profissional do trabalho do autor.
+Nenhuma licença, expressa ou implícita, é concedida por este acesso.
+
+É proibido, sem autorização prévia e por escrito do autor:
+
+- copiar ou reproduzir o código-fonte, no todo ou em parte;
+- modificar, adaptar ou criar obras derivadas;
+- distribuir, sublicenciar, vender, alugar ou emprestar;
+- utilizar o software ou qualquer parte dele para fins comerciais
+  ou não comerciais;
+- utilizar o nome threetaps ou sua identidade visual.
+
+Para solicitar autorização de uso, entre em contato com o autor:
+Rafah de Paula Fernandes da Cruz — https://github.com/RafahDP
