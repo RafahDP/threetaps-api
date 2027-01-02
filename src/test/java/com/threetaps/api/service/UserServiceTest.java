@@ -5,13 +5,8 @@ package com.threetaps.api.service;
 import com.threetaps.api.mapper.UserMapper;
 import com.threetaps.api.repository.AcademyRepository;
 import com.threetaps.api.repository.UserRepository;
+import com.threetaps.api.exceptions.EmailAlreadyRegisteredException;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Past;
-import jakarta.validation.constraints.Size;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,12 +14,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 import java.util.UUID;
-
+import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
+
 
 import com.threetaps.api.dto.UserRequest;
 import com.threetaps.api.entity.enums.Belt;
@@ -56,7 +51,7 @@ public class UserServiceTest {
             UUID.randomUUID(),
             0
         );
-        
+        assertThrows(EmailAlreadyRegisteredException.class, () -> userService.register(request));
     }
     
 }
